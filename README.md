@@ -34,23 +34,13 @@
 
 <div dir="rtl" style="text-align: right;">
 
-<style>
-ol.rtl {
-  direction: rtl;
-  unicode-bidi: embed;
-  list-style-position: inside;
-  padding-right: 0;
-}
-ol.rtl li { margin: 0.5em 0; text-align: right; }
-.code { font-family: monospace; padding: 0 4px; background: rgba(255,255,255,0.02); border-radius: 3px; }
-</style>
 
 <h3>🔗 Kill Chain — نمونه Trickbot</h3>
 
 <ol class="rtl">
-  <li><b><span dir="ltr">Reconnaissance:</span></b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
-  <li><b><span dir="ltr">Weaponization:</span></b> ساخت فایل <span dir="ltr">HTML</span> حاوی اسکریپت مخفی (<span class="code">Base64</span> + <span class="code">Blob API</span>).</li>
-  <li><b><span dir="ltr">Delivery:</span></b> ارسال ایمیل با پیوست <span class="code">.html</span>.</li>
+  <li><b><span dir="ltr">:Reconnaissance</span></b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
+  <li><b><span dir="ltr">:Weaponization</span></b> ساخت فایل <span dir="ltr">HTML</span> حاوی اسکریپت مخفی (<span class="code">Base64</span> + <span class="code">Blob API</span>).</li>
+  <li><b><span dir="ltr">:Delivery</span></b> ارسال ایمیل با پیوست <span class="code">.html</span>.</li>
   <li><b><span dir="ltr">Exploitation:</span></b> کاربر فایل را باز می‌کند و مرورگر کد جاوااسکریپت را اجرا می‌کند.</li>
   <li><b><span dir="ltr">Installation:</span></b> استفاده از <span class="code">Blob</span> → <span class="code">URL.createObjectURL</span> → دانلود JS/ISO → اجرای <span class="code">PowerShell</span>.</li>
   <li><b><span dir="ltr">Command & Control:</span></b> بدافزار به سرور C2 متصل می‌شود.</li>
