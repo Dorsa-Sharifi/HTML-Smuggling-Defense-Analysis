@@ -41,10 +41,10 @@
   <li><b><span dir="ltr">:Reconnaissance</span></b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
   <li><b><span dir="ltr">:Weaponization</span></b> ساخت فایل <span dir="ltr">HTML</span> حاوی اسکریپت مخفی (<span class="code">Base64</span> + <span class="code">Blob API</span>).</li>
   <li><b><span dir="ltr">:Delivery</span></b> ارسال ایمیل با پیوست <span class="code">.html</span>.</li>
-  <li><b><span dir="ltr">Exploitation:</span></b> کاربر فایل را باز می‌کند و مرورگر کد جاوااسکریپت را اجرا می‌کند.</li>
-  <li><b><span dir="ltr">Installation:</span></b> استفاده از <span class="code">Blob</span> → <span class="code">URL.createObjectURL</span> → دانلود JS/ISO → اجرای <span class="code">PowerShell</span>.</li>
-  <li><b><span dir="ltr">Command & Control:</span></b> بدافزار به سرور C2 متصل می‌شود.</li>
-  <li><b><span dir="ltr">Actions on Objectives:</span></b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار.</li>
+  <li><b><span dir="ltr">:Exploitation</span></b> کاربر فایل را باز می‌کند و مرورگر کد جاوااسکریپت را اجرا می‌کند.</li>
+  <li><b><span dir="ltr">:Installation</span></b> استفاده از <span class="code">Blob</span> → <span class="code">URL.createObjectURL</span> → دانلود JS/ISO → اجرای <span class="code">PowerShell</span>.</li>
+  <li><b><span dir="ltr">:Command & Control</span></b> بدافزار به سرور C2 متصل می‌شود.</li>
+  <li><b><span dir="ltr">:Actions on Objectives</span></b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار.</li>
 </ol>
 
 </div>
