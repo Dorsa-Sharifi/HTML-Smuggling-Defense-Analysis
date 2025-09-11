@@ -23,56 +23,130 @@
 و می‌تواند با هاست‌های قانونی (<span dir="ltr">Cloudflare R2, S3, OneDrive</span>) ترکیب شود.
 </p>
 
-</div>
-
-
-
-
-
 ---
-<div dir="rtl" align="right">
 
 ## 🔹 مطالعه‌های موردی با Kill Chain و IOC
 
 ### 🐍 مطالعهٔ موردی ۱ — Trickbot Loader (DEV-0193 / Periwinkle Tempest)
 
-**هدف:**  
-توزیع loader که بدافزار Trickbot را نصب می‌کند و در نهایت به باج‌افزار منتهی می‌شود.
+<b>🎯 هدف:</b>  
+توزیع <span dir="ltr">Loader</span> که بدافزار Trickbot را نصب می‌کند و در نهایت به باج‌افزار منتهی می‌شود.
 
-**🔗 Kill Chain:**
+<b>🔗 Kill Chain:</b>
 
-1. **Reconnaissance:** مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.  
-2. **Weaponization:** ساخت فایل HTML حاوی اسکریپت مخفی (Base64 + Blob API).  
-3. **Delivery:** ارسال ایمیل با پیوست `.html`.  
-4. **Exploitation:** کاربر فایل HTML را باز می‌کند، مرورگر کد JS را اجرا می‌کند.  
-5. **Installation:** استفاده از `Blob` و `URL.createObjectURL` → دانلود فایل JS/ISO → اجرای PowerShell.  
-6. **Command & Control:** Trickbot به C2 متصل می‌شود.  
-7. **Actions on Objectives:** استخراج اطلاعات، lateral movement، نصب باج‌افزار Ryuk/Conti.  
+<ol>
+<li><b>Reconnaissance:</b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
+<li><b>Weaponization:</b> ساخت فایل <span dir="ltr">HTML</span> حاوی اسکریپت مخفی (<code>Base64</code> + <code>Blob API</code>).</li>
+<li><b>Delivery:</b> ارسال ایمیل با پیوست <code>.html</code>.</li>
+<li><b>Exploitation:</b> کاربر فایل HTML را باز می‌کند، مرورگر کد JS را اجرا می‌کند.</li>
+<li><b>Installation:</b> استفاده از <code>Blob</code> → <code>URL.createObjectURL</code> → دانلود فایل JS/ISO → اجرای PowerShell.</li>
+<li><b>Command & Control:</b> Trickbot به C2 متصل می‌شود.</li>
+<li><b>Actions on Objectives:</b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار Ryuk/Conti.</li>
+</ol>
 
-**🎭 روش‌های پنهان‌سازی:**
+<b>🎭 روش‌های پنهان‌سازی:</b>
+<ul>
+<li>استفاده از رشته‌های <b>URL-encoded</b> برای مخفی‌کردن کد.</li>
+<li>تقسیم <code>Base64</code> به قطعات کوچک برای جلوگیری از تشخیص ساده.</li>
+<li>استفاده از تأخیر زمانی (<code>setTimeout</code>) برای فرار از <span dir="ltr">sandbox</span>.</li>
+</ul>
 
-- استفاده از رشته‌های **URL-encoded** برای مخفی‌کردن کد.  
-- تقسیم Base64 به قطعات کوچک برای جلوگیری از تشخیص ساده.  
-- استفاده از تأخیر زمانی (`setTimeout`) برای فرار از sandbox.  
+<b>🧩 IOCهای نمونه:</b>
+<ul>
+<li>دامنه‌های توزیع: <code>cdn-images-trk[.]com</code>, <code>news-updates-europe[.]org</code></li>
+<li>هش نمونه: <span dir="ltr">SHA256</span> شناخته‌شده از Loaderها (در گزارش <span dir="ltr">Microsoft Threat Intel</span>).</li>
+<li>الگوی <span dir="ltr">Regex:</span> <code>new Blob(</code> + <code>URL.createObjectURL(</code> + <code>a.download</code></li>
+</ul>
 
-**🧩 IOCهای نمونه:**
-
-- دامنه‌های توزیع: `cdn-images-trk[.]com`, `news-updates-europe[.]org`  
-- هش نمونه: SHA256 شناخته‌شده از loaderها (در گزارش Microsoft Threat Intel).  
-- الگوی regex: `new Blob(` + `URL.createObjectURL(` + `a.download`.  
-
-**🎯 فرصت‌های کشف:**
-
-- SIEM می‌تواند ایمیل‌هایی که attachment HTML با رشته Base64 بزرگ‌تر از 2000 کاراکتر دارند را Flag کند.  
-- EDR می‌تواند اجرای PowerShell پس از باز کردن مرورگر را شناسایی کند.
+<b>🎯 فرصت‌های کشف:</b>
+<ul>
+<li>SIEM می‌تواند ایمیل‌هایی که <span dir="ltr">HTML attachment</span> با رشته <code>Base64</code> بزرگ‌تر از 2000 کاراکتر دارند را Flag کند.</li>
+<li>EDR می‌تواند اجرای PowerShell پس از باز کردن مرورگر را شناسایی کند.</li>
+</ul>
 
 ---
 
 ### 🎭 مطالعهٔ موردی ۲ — NOBELIUM (APT29)
 
-**هدف:**  
+<b>🎯 هدف:</b>  
 جاسوسی و سرقت داده‌های حساس دولتی و دیپلماتیک.
 
-(ادامه بخش‌های بعدی این مطالعهٔ موردی هم می‌تواند به همین شکل فرمت‌بندی شود)
-</div>
+<b>🔗 Kill Chain:</b>
 
+<ol>
+<li><b>Reconnaissance:</b> انتخاب قربانیان خاص (سازمان‌های دولتی، NGOها).</li>
+<li><b>Weaponization:</b> ساخت HTML که یک ZIP رمزدار را <span dir="ltr">inline</span> دارد.</li>
+<li><b>Delivery:</b> ایمیل <span dir="ltr">Spear-phishing</span> با رمز در متن.</li>
+<li><b>Exploitation:</b> قربانی ZIP را دانلود و باز می‌کند → فایل ISO اجرا می‌شود.</li>
+<li><b>Installation:</b> فایل LNK یا DLL در ISO اجرا شده و beacon را نصب می‌کند.</li>
+<li><b>C2:</b> ارتباط رمزنگاری‌شده به سرورهای مهاجم.</li>
+<li><b>Actions:</b> جمع‌آوری داده‌ها، <span dir="ltr">lateral movement</span>، پاک کردن ردپا.</li>
+</ol>
+
+<b>🧩 IOCهای نمونه:</b>
+<ul>
+<li>دامنه‌های C2: <code>policy-update[.]net</code> (MSTIC)</li>
+<li>فایل‌ها: <code>.iso</code>, <code>.lnk</code> با نام‌های متقاعدکننده مثل <code>Documents.iso</code></li>
+</ul>
+
+<b>🎯 فرصت‌های کشف:</b>
+<ul>
+<li>مانیتورینگ بازشدن فایل‌های ISO از ایمیل.</li>
+<li>تشخیص ساخت پروسه rundll32 پس از mount ISO.</li>
+</ul>
+
+---
+
+### 💳 مطالعهٔ موردی ۳ — American Express / Qakbot
+
+<b>🎯 هدف:</b>  
+سرقت اعتبار کاربری یا نصب Qakbot برای <span dir="ltr">botnet</span>.
+
+<b>🔗 Kill Chain:</b>
+<ul>
+<li>ایمیل فیشینگ با لوگوی AmEx → لینک به Cloudflare R2.</li>
+<li>Cloudflare فایل HTML را برمی‌گرداند → JS اجرا می‌شود.</li>
+<li>Base64 decode → ساخت صفحه فیشینگ در مرورگر.</li>
+<li>قربانی اطلاعات کارت را وارد می‌کند → ارسال به مهاجم.</li>
+<li>در نسخه Qakbot: ZIP رمزدار دانلود می‌شود → DLL اجرا می‌شود → Qakbot فعال می‌شود.</li>
+</ul>
+
+<b>🧩 IOCهای نمونه:</b>
+<ul>
+<li>دامنه‌های Cloudflare R2 مخصوص این حمله.</li>
+<li>نام فایل‌ها: <code>invoice.zip</code>, <code>payment-details.html</code></li>
+</ul>
+
+---
+
+### 🦠 مطالعهٔ موردی ۴ — AZORult / AsyncRAT
+
+<b>🎯 هدف:</b>  
+دزدی پسوردها و کنترل سیستم از راه دور.
+
+<b>🔗 Kill Chain:</b>
+<ul>
+<li>ایمیل → HTML attachment با کد JS.</li>
+<li>JS لینک دانلود EXE را می‌سازد و روی مرورگر دانلود می‌کند.</li>
+<li>قربانی EXE را اجرا می‌کند → نصب RAT.</li>
+<li>RAT با سرور C2 ارتباط برقرار می‌کند و دستورات دریافت می‌کند.</li>
+</ul>
+
+<b>🧩 IOCهای نمونه:</b>
+<ul>
+<li>دامنه‌های مخرب: <code>dropfiles[.]xyz</code>, <code>software-update[.]info</code></li>
+<li>هش‌ها: SHA256 نمونه‌های AZORult و AsyncRAT در گزارش Cofense</li>
+</ul>
+
+---
+
+## 🔹 جدول مقایسه نهایی
+
+| کارزار              | تکنیک‌ها                       | IOCها (نمونه)                              | MITRE                |
+| ------------------- | ------------------------------ | ------------------------------------------ | -------------------- |
+| Trickbot (DEV-0193) | HTML → Blob → JS → PowerShell  | `cdn-images-trk[.]com`, regex: `new Blob(` | T1027.006, T1059.001 |
+| NOBELIUM (APT29)    | HTML → ZIP → ISO → DLL         | `policy-update[.]net`, فایل‌های ISO        | T1027.006, T1105     |
+| Qakbot/AmEx         | HTML → Cloudflare → ZIP رمزدار | دامنه‌های R2، فایل‌های `invoice.zip`       | T1027.006            |
+| AZORult/AsyncRAT    | HTML → JS → EXE                | دامنه‌های `dropfiles[.]xyz`, هش‌های EXE    | T1027.006, T1071     |
+
+</div>
