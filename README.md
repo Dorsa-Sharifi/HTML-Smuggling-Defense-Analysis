@@ -67,13 +67,29 @@
 <li>الگوی <span dir="ltr">Regex:</span> <code>new Blob(</code> + <code>URL.createObjectURL(</code> + <code>a.download</code></li>
 </ul>
 
+<div dir="rtl" style="text-align: right;">
+
 <b>🎯 فرصت‌های کشف:</b>
-<ul>
-<li>SIEM می‌تواند ایمیل‌هایی که <span dir="ltr">HTML attachment</span> با رشته <code>Base64</code> بزرگ‌تر از 2000 کاراکتر دارند را Flag کند.</li>
-<li>EDR می‌تواند اجرای PowerShell پس از باز کردن مرورگر را شناسایی کند.</li>
+
+<ul style="direction: rtl; text-align: right; list-style-position: inside; padding-right: 0;">
+  <li>
+    <span>SIEM می‌تواند ایمیل‌هایی که </span>
+    <span dir="ltr">HTML attachment</span>
+    <span> با رشته </span>
+    <code>Base64</code>
+    <span> بزرگ‌تر از 2000 کاراکتر دارند را Flag کند.</span>
+  </li>
+  <li>
+    <span>EDR می‌تواند اجرای </span>
+    <span dir="ltr">PowerShell</span>
+    <span> پس از باز کردن مرورگر را شناسایی کند.</span>
+  </li>
 </ul>
 
+</div>
+
 ---
+
 
 ### 🎭 مطالعهٔ موردی ۲ — NOBELIUM (APT29)
 
