@@ -32,21 +32,35 @@
 <b>🎯 هدف:</b>  
 توزیع <span dir="ltr">Loader</span> که بدافزار Trickbot را نصب می‌کند و در نهایت به باج‌افزار منتهی می‌شود.
 
-<div dir="rtl">
+<div dir="rtl" style="text-align: right;">
 
-### 🔗 Kill Chain
+<style>
+ol.rtl {
+  direction: rtl;
+  unicode-bidi: embed;
+  list-style-position: inside;
+  padding-right: 0;
+}
+ol.rtl li { margin: 0.5em 0; text-align: right; }
+.code { font-family: monospace; padding: 0 4px; background: rgba(255,255,255,0.02); border-radius: 3px; }
+</style>
 
-<ol>
-  <li><b>Reconnaissance:</b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
-  <li><b>Weaponization:</b> ساخت فایل <code>HTML</code> حاوی اسکریپت مخفی (<code>Base64</code> + <code>Blob API</code>).</li>
-  <li><b>Delivery:</b> ارسال ایمیل با پیوست <code>.html</code>.</li>
-  <li><b>Exploitation:</b> کاربر فایل HTML را باز می‌کند، مرورگر کد JS را اجرا می‌کند.</li>
-  <li><b>Installation:</b> استفاده از <code>Blob</code> → <code>URL.createObjectURL</code> → دانلود فایل JS/ISO → اجرای PowerShell.</li>
-  <li><b>Command & Control:</b> Trickbot به C2 متصل می‌شود.</li>
-  <li><b>Actions on Objectives:</b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار Ryuk/Conti.</li>
+<h3>🔗 Kill Chain — نمونه Trickbot</h3>
+
+<ol class="rtl">
+  <li><b><span dir="ltr">Reconnaissance:</span></b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
+  <li><b><span dir="ltr">Weaponization:</span></b> ساخت فایل <span dir="ltr">HTML</span> حاوی اسکریپت مخفی (<span class="code">Base64</span> + <span class="code">Blob API</span>).</li>
+  <li><b><span dir="ltr">Delivery:</span></b> ارسال ایمیل با پیوست <span class="code">.html</span>.</li>
+  <li><b><span dir="ltr">Exploitation:</span></b> کاربر فایل را باز می‌کند و مرورگر کد جاوااسکریپت را اجرا می‌کند.</li>
+  <li><b><span dir="ltr">Installation:</span></b> استفاده از <span class="code">Blob</span> → <span class="code">URL.createObjectURL</span> → دانلود JS/ISO → اجرای <span class="code">PowerShell</span>.</li>
+  <li><b><span dir="ltr">Command & Control:</span></b> بدافزار به سرور C2 متصل می‌شود.</li>
+  <li><b><span dir="ltr">Actions on Objectives:</span></b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار.</li>
 </ol>
 
 </div>
+
+
+
 
 
 <b>🎭 روش‌های پنهان‌سازی:</b>
