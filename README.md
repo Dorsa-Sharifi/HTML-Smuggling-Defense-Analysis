@@ -32,17 +32,22 @@
 <b>🎯 هدف:</b>  
 توزیع <span dir="ltr">Loader</span> که بدافزار Trickbot را نصب می‌کند و در نهایت به باج‌افزار منتهی می‌شود.
 
-<b>🔗 Kill Chain:</b>
+<div dir="rtl">
+
+### 🔗 Kill Chain
 
 <ol>
-<li><b>Reconnaissance:</b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
-<li><b>Weaponization:</b> ساخت فایل <span dir="ltr">HTML</span> حاوی اسکریپت مخفی (<code>Base64</code> + <code>Blob API</code>).</li>
-<li><b>Delivery:</b> ارسال ایمیل با پیوست <code>.html</code>.</li>
-<li><b>Exploitation:</b> کاربر فایل HTML را باز می‌کند، مرورگر کد JS را اجرا می‌کند.</li>
-<li><b>Installation:</b> استفاده از <code>Blob</code> → <code>URL.createObjectURL</code> → دانلود فایل JS/ISO → اجرای PowerShell.</li>
-<li><b>Command & Control:</b> Trickbot به C2 متصل می‌شود.</li>
-<li><b>Actions on Objectives:</b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار Ryuk/Conti.</li>
+  <li><b>Reconnaissance:</b> مهاجمان لیست ایمیل‌های سازمان را جمع‌آوری می‌کنند.</li>
+  <li><b>Weaponization:</b> ساخت فایل <code>HTML</code> حاوی اسکریپت مخفی (<code>Base64</code> + <code>Blob API</code>).</li>
+  <li><b>Delivery:</b> ارسال ایمیل با پیوست <code>.html</code>.</li>
+  <li><b>Exploitation:</b> کاربر فایل HTML را باز می‌کند، مرورگر کد JS را اجرا می‌کند.</li>
+  <li><b>Installation:</b> استفاده از <code>Blob</code> → <code>URL.createObjectURL</code> → دانلود فایل JS/ISO → اجرای PowerShell.</li>
+  <li><b>Command & Control:</b> Trickbot به C2 متصل می‌شود.</li>
+  <li><b>Actions on Objectives:</b> استخراج اطلاعات، <span dir="ltr">lateral movement</span>، نصب باج‌افزار Ryuk/Conti.</li>
 </ol>
+
+</div>
+
 
 <b>🎭 روش‌های پنهان‌سازی:</b>
 <ul>
