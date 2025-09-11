@@ -1,6 +1,6 @@
 # HTML-Smuggling-Defense-Analysis
 
-<div dir="rtl">
+<div dir="rtl"> 
 
 # 📧 بخش دوم — کارزارهای ایمیلی و حملات واقعی (نسخه توسعه‌یافته و تحلیلی)
 <div dir="rtl" align="right">
