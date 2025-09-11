@@ -60,7 +60,7 @@
 <li>استفاده از تأخیر زمانی (<code>setTimeout</code>) برای فرار از <span dir="ltr">sandbox</span>.</li>
 </ul>
 
-<b>🧩 IOCهای نمونه:</b>
+<b>🧩 :IOCهای نمونه</b>
 <ul>
 <li>دامنه‌های توزیع: <code>cdn-images-trk[.]com</code>, <code>news-updates-europe[.]org</code></li>
 <li>هش نمونه: <span dir="ltr">SHA256</span> شناخته‌شده از Loaderها (در گزارش <span dir="ltr">Microsoft Threat Intel</span>).</li>
