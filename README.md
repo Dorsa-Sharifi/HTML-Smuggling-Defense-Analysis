@@ -198,28 +198,7 @@
 
 # 🛡 دفاع در برابر HTML Smuggling — Blue Team (Microsoft 365)
 
-> **هدف این ریپو:** ارائهٔ سیاست‌ها، قوانین شناسایی، اسکریپت‌ها و Playbook واکنش به حادثه برای کاهش ریسک حملات مبتنی‌بر **HTML Smuggling** در محیط‌های Microsoft 365 / Exchange Online.
-
----
-
-## فهرست مطالب
-- [دامنه و اهداف](#دامنه-و-اهداف)
-- [پیش‌نیازها](#پیشنیازها)
-- [ساختار مخزن](#ساختار-مخزن)
-- [راهنمای سریع اجرا (Quick Start)](#راهنمای-سریع-اجرا-quick-start)
-- [سیاست‌ها و قوانین Mail Flow](#سیاستها-و-قوانین-mail-flow)
-- [محتوای کشفیات (Detections)](#محتوای-کشفیات-detections)
-  - [KQL — Microsoft 365 Defender / Sentinel](#kql--microsoft-365-defender--sentinel)
-  - [SPL — Splunk](#spl--splunk)
-  - [Sigma](#sigma)
-- [Playbook واکنش به حادثه (IR)](#playbook-واکنش-به-حادثه-ir)
-- [آگاهی‌بخشی کاربر (User Awareness)](#آگاهیبخشی-کاربر-user-awareness)
-- [کنترل کیفیت (Quality Gates)](#کنترل-کیفیت-quality-gates)
-- [پیکربندی‌ها و متغیرها](#پیکربندیها-و-متغیرها)
-- [نسخه‌بندی و تغییرات](#نسخبندی-و-تغییرات)
-- [سلب مسئولیت](#سلب-مسئولیت)
-
----
+> **هدف:** ارائهٔ سیاست‌ها، قوانین شناسایی، اسکریپت‌ها و Playbook واکنش به حادثه برای کاهش ریسک حملات مبتنی‌بر **HTML Smuggling** در محیط‌های Microsoft 365 / Exchange Online.
 
 ## دامنه و اهداف
 - **کاهش سطح حمله:** محدودسازی پیوست‌های `.html/.htm` و محتوای HTML دارای سازوکار دانلود/اجرای غیرمستقیم (Blob/`URL.createObjectURL`/`data:`/`<a download>`).
