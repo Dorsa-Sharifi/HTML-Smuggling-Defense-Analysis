@@ -1,0 +1,19 @@
+html
+<!DOCTYPE html>
+<html>
+<head><title>HTML Smuggling Demo</title></head>
+<body>
+<script>
+var content = "Hello World!";
+var blob = new Blob([content], {type: 'text/plain'});
+var url = URL.createObjectURL(blob);
+
+var link = document.createElement('a');
+link.href = url;
+link.download = 'demo.txt';
+link.textContent = 'دانلود فایل متنی';
+document.body.appendChild(link);
+</script>
+</body>
+</html>
+    
