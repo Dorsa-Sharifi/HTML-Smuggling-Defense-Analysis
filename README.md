@@ -175,3 +175,299 @@
 | AZORult/AsyncRAT    | HTML → JS → EXE                | دامنه‌های `dropfiles[.]xyz`, هش‌های EXE    | T1027.006, T1071     |
 
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# 🛡 دفاع در برابر HTML Smuggling — Blue Team (Microsoft 365)
+
+> **هدف این ریپو:** ارائهٔ سیاست‌ها، قوانین شناسایی، اسکریپت‌ها و Playbook واکنش به حادثه برای کاهش ریسک حملات مبتنی‌بر **HTML Smuggling** در محیط‌های Microsoft 365 / Exchange Online.
+
+---
+
+## فهرست مطالب
+- [دامنه و اهداف](#دامنه-و-اهداف)
+- [پیش‌نیازها](#پیشنیازها)
+- [ساختار مخزن](#ساختار-مخزن)
+- [راهنمای سریع اجرا (Quick Start)](#راهنمای-سریع-اجرا-quick-start)
+- [سیاست‌ها و قوانین Mail Flow](#سیاستها-و-قوانین-mail-flow)
+- [محتوای کشفیات (Detections)](#محتوای-کشفیات-detections)
+  - [KQL — Microsoft 365 Defender / Sentinel](#kql--microsoft-365-defender--sentinel)
+  - [SPL — Splunk](#spl--splunk)
+  - [Sigma](#sigma)
+- [Playbook واکنش به حادثه (IR)](#playbook-واکنش-به-حادثه-ir)
+- [آگاهی‌بخشی کاربر (User Awareness)](#آگاهیبخشی-کاربر-user-awareness)
+- [کنترل کیفیت (Quality Gates)](#کنترل-کیفیت-quality-gates)
+- [پیکربندی‌ها و متغیرها](#پیکربندیها-و-متغیرها)
+- [نسخه‌بندی و تغییرات](#نسخبندی-و-تغییرات)
+- [سلب مسئولیت](#سلب-مسئولیت)
+
+---
+
+## دامنه و اهداف
+- **کاهش سطح حمله:** محدودسازی پیوست‌های `.html/.htm` و محتوای HTML دارای سازوکار دانلود/اجرای غیرمستقیم (Blob/`URL.createObjectURL`/`data:`/`<a download>`).
+- **شناسایی مؤثر:** ارائهٔ Queryها و قواعد قابل استفاده در Defender/Sentinel و Splunk، به‌همراه یک قاعدهٔ Sigma.
+- **پاسخ سریع:** Playbook شش‌مرحله‌ای برای قرنطینه، دیتونیشن، استخراج IOC و سخت‌سازی سیاست‌ها.
+- **قابلیت نگهداشت:** الگوهای رسمی برای مستندسازی، استثناها، و پایش FP/FN.
+
+---
+
+## پیش‌نیازها
+- دسترسی مدیریتی به **Defender for Office 365 / EOP** و **Exchange Online**.
+- دسترسی به **Microsoft Sentinel** یا **Microsoft 365 Advanced Hunting** (برای KQL).
+- دسترسی به **Splunk** (در صورت استفاده از بخش SPL) و دریافت لاگ‌های Message Trace/Defender.
+- PowerShell با ماژول **ExchangeOnlineManagement** برای مدیریت Transport Rules.
+
+---
+
+## ساختار مخزن
+```
+/defense
+  └─ /m365
+      ├─ mailflow-rules.md          # راهنمای ساخت Ruleها و استثناها
+      └─ powershell.ps1             # نمونه اسکریپت‌های New/Set/Get-TransportRule
+/detections
+  ├─ sentinel.kql                   # KQL: پیوست‌های HTML/HTM، URLهای data:/blob:, قرنطینه/ETR
+  ├─ splunk.spl                     # SPL: Message Trace/Defender ingestion
+  └─ sigma/html_smuggling_email.yml # قاعدهٔ Sigma
+/ir
+  └─ playbook.md                    # Playbook واکنش به حادثه (۶ مرحله)
+/awareness
+  ├─ email-template.md              # الگوی اطلاع‌رسانی به کاربران
+  └─ one-pager.pdf                  # برگهٔ یک‌صفحه‌ای آموزشی (اختیاری)
+README.md
+```
+
+---
+
+## راهنمای سریع اجرا (Quick Start)
+1. **فعال‌سازی کنترل‌های پایه در M365/EOP**  
+   - Safe Attachments: سطح حداقلی *Standard*، برای گروه‌های حساس *Strict* (Block یا Dynamic Delivery).  
+   - Safe Links: فعال‌سازی Time-of-Click برای Email/Office/Teams.  
+   - Quarantine Policies: محدودسازی release توسط کاربر؛ امکان گزارش FP.
+
+2. **ایجاد Mail Flow Rule برای `.html/.htm`**  
+   - قرنطینه/افزایش SCL و تعریف استثناهای محدود (دامنه‌های داخلی/پارتنر مطمئن).
+
+3. **استقرار Detectionها**  
+   - اجرای Queryهای KQL و SPL (پوشهٔ `detections/`).  
+   - افزودن قاعدهٔ Sigma (در صورت وجود مبدل/پشتیبانی).
+
+4. **راه‌اندازی Playbook IR**  
+   - پیاده‌سازی مراحل قرنطینه، دیتونیشن، استخراج IOC و بستن مسیر (پوشهٔ `ir/`).
+
+5. **آگاهی‌بخشی کاربران**  
+   - انتشار الگوهای اطلاع‌رسانی و برگهٔ آموزشی (پوشهٔ `awareness/`).
+
+> **پایش اولیه:** ۷–۱۴ روز رصد نرخ FP/FN؛ سپس تشدید سیاست‌ها در صورت پایدار بودن.
+
+---
+
+## سیاست‌ها و قوانین Mail Flow
+### نمونه (رابط کاربری EAC)
+- **Apply this rule if…** → *Any attachment* → *file extension includes these words* → `html`, `htm`  
+- **And (اختیاری):** *The sender is located…* → *Outside the organization*  
+- **Do the following…** → *Quarantine the message* **یا** *Set the spam confidence level (SCL) to 9*  
+- **Except if…** → *The sender domain is…* → `yourcorp.com`, `trustedpartner.example`
+
+### PowerShell (نمونهٔ عملی)
+> پیش‌نیاز: اتصال به Exchange Online PowerShell و مجوز مناسب.
+```powershell
+# قانون پایه: علامت‌گذاری پیام‌های دارای پیوست HTML/HTM از بیرون سازمان
+New-TransportRule "Block HTML/HTM Attachments (External)" `
+  -FromScope NotInOrganization `
+  -AttachmentExtensionMatchesWords "html","htm" `
+  -SetSCL 9 `
+  -SetHeaderName "X-ETR-Reason" `
+  -SetHeaderValue "Block HTML/HTM attachment (risk: HTML Smuggling)" `
+  -Enabled $true
+
+# استثناها (دامنه‌های مجاز/مصرف داخلی)
+Set-TransportRule "Block HTML/HTM Attachments (External)" `
+  -ExceptIfSenderDomainIs "yourcorp.com","trustedpartner.example"
+
+# بازبینی قوانین
+Get-TransportRule | Format-Table Name, State, Mode, Priority
+```
+> نکته: استفاده از `-SetSCL 9` منوط به سیاست ضداسپم است تا پیام به قرنطینه هدایت شود. برای اکشن «Quarantine the message» از EAC و سیاست قرنطینهٔ متناظر استفاده کنید.
+
+---
+
+## محتوای کشفیات (Detections)
+
+### KQL — Microsoft 365 Defender / Sentinel
+**الف) ایمیل‌های دارای پیوست `.html/.htm`:**
+```kusto
+let since = ago(14d);
+EmailAttachmentInfo
+| where Timestamp >= since
+| where FileType =~ "html" or FileName endswith ".html" or FileName endswith ".htm"
+| project Timestamp, NetworkMessageId, RecipientEmailAddress, SenderFromAddress, FileName, FileType, SHA256, ThreatTypes, ThreatNames, DetectionMethods
+| join kind=leftouter (
+    EmailEvents
+    | where Timestamp >= since
+    | project NetworkMessageId, DeliveryAction, DeliveryLocation, EmailAction, EmailActionPolicy, Subject, SenderFromDomain, AttachmentCount
+) on NetworkMessageId
+| order by Timestamp desc
+```
+
+**ب) URLهای پرخطر (`data:`/`blob:`) در HTML:**
+```kusto
+let since = ago(14d);
+EmailUrlInfo
+| where Timestamp >= since
+| where Url startswith "data:" or Url startswith "blob:"
+| join kind=leftouter (
+    EmailEvents
+    | where Timestamp >= since
+    | project NetworkMessageId, RecipientEmailAddress, SenderFromAddress, Subject, DeliveryAction
+) on NetworkMessageId
+```
+
+**ج) همبستگی با Transport Rule و قرنطینه:**
+```kusto
+let since = ago(14d);
+EmailEvents
+| where Timestamp >= since
+| where EmailActionPolicy has "Enterprise Transport Rules"
+| where DeliveryLocation =~ "Quarantine"
+| project Timestamp, RecipientEmailAddress, SenderFromAddress, Subject, EmailAction, EmailActionPolicy, DeliveryLocation, NetworkMessageId
+| join kind=leftouter (
+    EmailAttachmentInfo
+    | project NetworkMessageId, FileName, FileType
+) on NetworkMessageId
+| where FileName endswith ".html" or FileName endswith ".htm" or FileType =~ "html"
+```
+> توجه: نام جداول/ستون‌ها ممکن است در به‌روزرسانی‌های مایکروسافت تغییر کند؛ در صورت خطا، با اسکیماهای جاری تطبیق دهید.
+
+---
+
+### SPL — Splunk
+> نمونه‌ها را با فیلدهای محیط خود تطبیق دهید (Message Trace/Defender ingestion).
+**الف) پیوست‌های HTML/HTM:**
+```spl
+index=o365 sourcetype=o365:reporting:messagetrace AttachmentCount>0
+| rex field=Attachments "(?<AttachmentList>[^,]+)"
+| where like(AttachmentList, "%.html") OR like(AttachmentList, "%.htm")
+| stats values(AttachmentList) as attachments, dc(MessageId) as msgs by RecipientAddress, SenderAddress, Subject
+| sort - msgs
+```
+**ب) قرنطینه به‌دلیل Transport Rule:**
+```spl
+index=o365 sourcetype=o365:reporting:messagetrace (Action="Quarantined" OR DeliveryLocation="Quarantine")
+| search Reason="Transport Rule" OR Policy="Enterprise Transport Rules"
+| stats count by RecipientAddress, SenderAddress, Subject, Policy
+```
+
+---
+
+### Sigma
+```yaml
+title: Suspicious HTML Attachment Likely Used For HTML Smuggling
+id: 7b1e9c8a-0f7a-4ee5-9c6c-htm1smugg1e
+status: test
+description: Detect inbound emails with .html/.htm attachments and potential ETR/Quarantine actions
+author: Blue Team
+date: 2025/09/12
+logsource:
+  product: m365
+  service: email
+detection:
+  selection_ext:
+    AttachmentExtension|endswith:
+      - ".html"
+      - ".htm"
+  selection_policy:
+    EmailActionPolicy|contains: "Enterprise Transport Rules"
+  condition: selection_ext or ( selection_ext and selection_policy )
+fields:
+  - RecipientEmailAddress
+  - SenderFromAddress
+  - Subject
+  - FileName
+  - DeliveryLocation
+falsepositives:
+  - خروجی‌های قانونی HTML (گزارش/Export داخلی)
+level: medium
+tags:
+  - attack.T1027.006
+```
+
+---
+
+## Playbook واکنش به حادثه (IR)
+1. **قرنطینهٔ پیام‌ها:** انتقال پیام‌های هم‌خانواده (بر اساس `NetworkMessageId/EmailClusterId/Subject/Sender`) به قرنطینه.  
+2. **تحلیل در Sandbox:** دیتونیشن امن؛ بررسی الگوهای `Blob`, `URL.createObjectURL`, `data:`, `<a download>`, کلیک خودکار (`a.click()`)، و روش‌های کدگذاری (Base64/Unicode).  
+3. **استخراج IOC:** دامنه/URL، هش فایل‌های ثانویه، الگوهای نام فایل؛ ثبت در مخزن IOC داخلی با زمان/منبع.  
+4. **پاک‌سازی و مهار:** بلاک‌لیست کردن IOCها (Safe Links/tenant allow-block)، تشدید Mail Flow Rule، و فعال‌سازی Custom Detections.  
+5. **اطلاع‌رسانی و بازیابی:** اعلان به کاربرانی که فایل را باز کرده‌اند؛ ریست رمز/جلسات در صورت نیاز؛ ثبت تیکت و مستندسازی.  
+6. **بازبینی پساحادثه:** تحلیل FP/FN، به‌روزرسانی استثناها، بهبود آموزش کاربر، و تهیهٔ گزارش نهایی.
+
+---
+
+## آگاهی‌بخشی کاربر (User Awareness)
+- با پیوست‌های `.html/.htm` مانند فایل‌های اجرایی برخورد شود؛ در صورت عدم انتظار قبلی از باز کردن خودداری گردد.  
+- لینک‌های آغازشونده با `data:` یا دانلود خودکار پرریسک هستند.  
+- در صورت ایجاد ZIP/ISO یا شروع دانلود خودکار پس از بازکردن HTML، فوراً پنجره بسته و مورد گزارش شود.  
+- استفاده از دکمهٔ **Report Phish** برای موارد مشکوک الزامی است.
+
+---
+
+## کنترل کیفیت (Quality Gates)
+- **FP Management:** شروع با قرنطینه برای منابع خارجی + بازبینی روزانهٔ FP و افزودن استثناهای محدود.  
+- **Testing:** اجرای Queryها روی دادهٔ نمونه و ثبت خروجی؛ نمونه‌های مثبت/منفی برای هر Rule.  
+- **Change Control:** ثبت تاریخ اعمال، دامنهٔ کاربران تحت تأثیر، و استدلال تغییر در Change Log.  
+- **پایش اولیه:** ۷–۱۴ روز؛ در صورت پایدار بودن، مهاجرت به حالت‌های سخت‌گیرانه‌تر (Reject/Block).
+
+---
+
+## پیکربندی‌ها و متغیرها
+| کلید | توضیح | مقدار نمونه |
+|---|---|---|
+| `AllowedSenderDomains` | دامنه‌های مجاز برای استثناها | `yourcorp.com, trustedpartner.example` |
+| `QuarantinePolicy` | سیاست قرنطینهٔ اعمالی | `HighConfidencePhish` یا سفارشی |
+| `PresetLevel` | سطح Preset Security | `Standard` / `Strict` |
+| `LookbackWindow` | بازهٔ تحلیل اولیه | `14d` |
+
+> پیشنهاد: مقادیر بالا را در یک فایل پیکربندی داخلی (مثلاً `config.md` یا `settings.json`) نگهداری کنید.
+
+---
+
+## نسخه‌بندی و تغییرات
+- از **Semantic Versioning** (مثلاً `v1.2.0`) برای انتشار Rules/Queryها استفاده کنید.  
+- تغییرات را در `CHANGELOG.md` با قالب زیر ثبت کنید:
+```
+## [1.2.0] - 2025-09-12
+### Added
+- افزودن KQL برای URLهای data:/blob:
+### Changed
+- به‌روزرسانی Rule قرنطینه برای محدودسازی استثناها
+### Fixed
+- اصلاح نام فیلد در SPL برای ingestion جدید
+```
+
+---
+
+## سلب مسئولیت
+- نمونه‌های ارائه‌شده **باید** قبل از استقرار در تولید، در محیط آزمایشی بررسی و با اسکیما/فیلدهای جاری سازمان شما تطبیق داده شوند.  
+- نام جداول/ستون‌ها و قابلیت‌های محصولات ممکن است با گذشت زمان تغییر کند؛ مسئولیت به‌روزرسانی با تیم بهره‌بردار است.  
+- استثناها باید محدود، قابل‌ردیابی و دارای بازهٔ بازبینی باشند.
+
+
